@@ -94,7 +94,9 @@ end, { desc = "Search for text in files (interactive grep)" }) -- Search for tex
 vim.keymap.set('n', '<leader>vh', builtin.help_tags, { desc = "Search through help tags" }) -- Search through help tags
 
 -- Fugitive keymaps
-vim.keymap.set("n", "<leader>gs", vim.cmd.Git, { desc = "Open fugitive Git interface" }) -- Open fugitive Git interface
+-- NOTE: `<leader>gs` is kept for Telescope git status (line ~59). The global
+-- fugitive interface binding was moved here since both used to clash on it.
+vim.keymap.set("n", "<leader>gG", vim.cmd.Git, { desc = "Open fugitive Git interface" }) -- Open fugitive Git interface
 
 -- Set up fugitive-specific keymaps when entering a fugitive buffer
 local Fugitive_group = vim.api.nvim_create_augroup("Fugitive_group", {})
