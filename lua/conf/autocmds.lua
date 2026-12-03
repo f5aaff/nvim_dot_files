@@ -48,20 +48,37 @@ autocmd("BufWritePost", {
     end,
 })
 
--- Detach ltex ("checking document ltex" popup) from markdown/TeX/text buffers.
--- ltex runs heavy LanguageTool analysis on every keystroke and shows a
--- "checking document ltex" notification. Keep marksman for hover/definition.
-autocmd("LspAttach", {
+-- ltex "check on save / exit mode" for markdown/TeX/text.
+-- ltex checks on every keystroke at the server level, so instead of disabling it we
+-- hide its diagnostics while typing (kills the "checking document ltex" popup) and
+-- reveal them when leaving insert mode or saving, via vim.diagnostic.show().
+-- ltex stays attached so its results stay fresh.
+autocmd("FileType", {
     group = TheStolenGoodsGroup,
+    pattern = { "markdown", "tex", "text" },
     callback = function(args)
-        local ft = vim.bo[args.buf].filetype
-        if ft == "markdown" or ft == "tex" or ft == "text" then
-            for _, c in ipairs(vim.lsp.get_clients({ bufnr = args.buf })) do
-                if c.name ~= "marksman" then
-                    pcall(vim.lsp.stop_client, c.id, true)
-                end
-            end
-        end
+        pcall(vim.diagnostic.hide, args.buf)
+    end,
+})
+autocmd("ModeChanged", {
+    group = TheStolenGoodsGroup,
+    pattern = { "n:i", "n:v", "n:o" },
+    callback = function(args)
+        pcall(vim.diagnostic.hide, args.buf)
+    end,
+})
+autocmd("ModeChanged", {
+    group = TheStolenGoodsGroup,
+    pattern = { "i:normal", "v:normal", "o:normal" },
+    callback = function(args)
+        pcall(vim.diagnostic.show, args.buf)
+    end,
+})
+autocmd("BufWritePre", {
+    group = TheStolenGoodsGroup,
+    pattern = { "markdown", "tex", "text" },
+    callback = function(args)
+        pcall(vim.diagnostic.show, args.buf)
     end,
 })
 
