@@ -48,13 +48,20 @@ autocmd("BufWritePost", {
     end,
 })
 
--- Silence LSP diagnostic notifications for markdown/TeX/text
--- (ltex + markdownlint run constant analysis; user doesn't want the "checking" noise)
-autocmd("FileType", {
+-- Detach ltex ("checking document ltex" popup) from markdown/TeX/text buffers.
+-- ltex runs heavy LanguageTool analysis on every keystroke and shows a
+-- "checking document ltex" notification. Keep marksman for hover/definition.
+autocmd("LspAttach", {
     group = TheStolenGoodsGroup,
-    pattern = { "markdown", "tex", "text" },
     callback = function(args)
-        vim.diagnostic.disable(args.buf)
+        local ft = vim.bo[args.buf].filetype
+        if ft == "markdown" or ft == "tex" or ft == "text" then
+            for _, c in ipairs(vim.lsp.get_clients({ bufnr = args.buf })) do
+                if c.name ~= "marksman" then
+                    pcall(vim.lsp.stop_client, c.id, true)
+                end
+            end
+        end
     end,
 })
 
