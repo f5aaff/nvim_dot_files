@@ -48,6 +48,16 @@ autocmd("BufWritePost", {
     end,
 })
 
+-- Silence LSP diagnostic notifications for markdown/TeX/text
+-- (ltex + markdownlint run constant analysis; user doesn't want the "checking" noise)
+autocmd("FileType", {
+    group = TheStolenGoodsGroup,
+    pattern = { "markdown", "tex", "text" },
+    callback = function(args)
+        vim.diagnostic.disable(args.buf)
+    end,
+})
+
 -- Tree sitter gubbins
 vim.api.nvim_create_autocmd("FileType", {
   callback = function(args)
